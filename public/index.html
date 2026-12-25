@@ -1,0 +1,435 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d12">
+<title>MATCH POINT | Every Game. Every Moment.</title>
+
+<style>
+:root {
+  --bg:#080d12;
+  --panel:#111a23;
+  --panel2:#17232e;
+  --line:#263541;
+  --lime:#a3ff4f;
+  --white:#f5f7fa;
+  --muted:#9baab7;
+}
+* {box-sizing:border-box}
+html {scroll-behavior:smooth}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--white);
+  font-family:Arial,sans-serif;
+}
+button {font:inherit;cursor:pointer}
+.wrap {max-width:1150px;margin:auto;padding:0 22px}
+
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px 0;
+  border-bottom:1px solid var(--line);
+}
+.logo {font-size:26px;font-weight:900;letter-spacing:1px}
+.logo span {color:var(--lime)}
+nav {display:flex;gap:20px}
+nav a {
+  color:var(--muted);
+  text-decoration:none;
+  font-size:13px;
+}
+nav a:hover {color:var(--lime)}
+
+.hero {padding:85px 0 65px}
+.eyebrow {
+  color:var(--lime);
+  font-size:11px;
+  font-weight:bold;
+  letter-spacing:3px;
+}
+.hero h1 {
+  font-size:clamp(43px,8vw,82px);
+  line-height:1;
+  letter-spacing:-3px;
+  margin:20px 0;
+}
+.hero h1 span {color:var(--lime)}
+.hero p {
+  color:var(--muted);
+  line-height:1.8;
+  max-width:520px;
+}
+.hero-button {
+  display:inline-block;
+  margin-top:18px;
+  padding:14px 22px;
+  border-radius:8px;
+  background:var(--lime);
+  color:#10170b;
+  font-weight:bold;
+  text-decoration:none;
+}
+.hero-ball {font-size:55px;margin-top:25px}
+
+section {padding:35px 0}
+.section-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:15px;
+}
+h2 {font-size:29px;margin:12px 0 20px}
+.updated {font-size:12px;color:var(--muted)}
+
+.tabs,.filters {
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin:18px 0;
+}
+.tab,.filter {
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--muted);
+  padding:11px 16px;
+  border-radius:8px;
+}
+.tab.active,.filter.active,
+.tab:hover,.filter:hover {
+  background:var(--lime);
+  color:#10170b;
+  border-color:var(--lime);
+}
+
+.matches {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.card {
+  background:linear-gradient(145deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:18px;
+}
+.league {
+  color:var(--muted);
+  font-size:12px;
+  padding-bottom:13px;
+  border-bottom:1px solid var(--line);
+}
+.team {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin:17px 0;
+  font-weight:bold;
+}
+.club {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+}
+.club-name {overflow-wrap:anywhere}
+.club-logo {
+  width:29px;
+  height:29px;
+  object-fit:contain;
+  flex-shrink:0;
+}
+.score {font-size:23px;color:var(--lime)}
+.status {
+  margin-top:15px;
+  color:var(--lime);
+  font-size:11px;
+  font-weight:bold;
+}
+.message {
+  padding:35px 15px;
+  text-align:center;
+  border:1px dashed var(--line);
+  border-radius:12px;
+  color:var(--muted);
+  grid-column:1/-1;
+  line-height:1.8;
+}
+.hidden {display:none!important}
+
+.info-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+}
+.info-card {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:22px;
+}
+.info-card strong {
+  display:block;
+  color:var(--lime);
+  font-size:20px;
+  margin-bottom:8px;
+}
+.info-card p {color:var(--muted);font-size:13px;line-height:1.6}
+
+footer {
+  border-top:1px solid var(--line);
+  margin-top:55px;
+  padding:25px 0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+@media(max-width:650px) {
+  nav {gap:10px}
+  nav a {font-size:11px}
+  .matches {grid-template-columns:1fr}
+  .info-grid {grid-template-columns:1fr}
+  .hero {padding-top:55px}
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">MATCH <span>POINT</span></div>
+  <nav>
+    <a href="#live">LIVE</a>
+    <a href="#fixtures">FIXTURES</a>
+    <a href="#results">RESULTS</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">YOUR FOOTBALL WORLD</div>
+  <h1>Every game.<br>Every <span>moment.</span></h1>
+  <p>
+    Live scores, upcoming fixtures and match results.
+    Follow your favourite clubs and Europe's biggest leagues.
+  </p>
+  <a class="hero-button" href="#live">EXPLORE MATCHES</a>
+  <div class="hero-ball">⚽</div>
+</section>
+
+<section id="live">
+  <div class="section-heading">
+    <div>
+      <div class="eyebrow">MATCH CENTRE</div>
+      <h2>Live scores.</h2>
+    </div>
+    <div class="updated" id="liveUpdated">Waiting for connection...</div>
+  </div>
+
+  <div class="filters" id="liveFilters">
+    <button class="filter active" data-league="All">All</button>
+    <button class="filter" data-league="39">Premier League</button>
+    <button class="filter" data-league="140">La Liga</button>
+    <button class="filter" data-league="78">Bundesliga</button>
+    <button class="filter" data-league="135">Serie A</button>
+    <button class="filter" data-league="61">Ligue 1</button>
+  </div>
+
+  <div class="matches" id="liveMatches">
+    <div class="message">Loading live matches...</div>
+  </div>
+</section>
+
+<section id="fixtures">
+  <div class="eyebrow">COMING UP</div>
+  <h2>Upcoming fixtures.</h2>
+  <div class="matches" id="fixtureMatches">
+    <div class="message">Fixtures will appear here when connected.</div>
+  </div>
+</section>
+
+<section id="results">
+  <div class="eyebrow">THE ACTION SO FAR</div>
+  <h2>Past matches.</h2>
+  <div class="matches" id="pastMatches">
+    <div class="message">Past results will appear here when connected.</div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">WHY MATCH POINT?</div>
+  <h2>Your football destination.</h2>
+  <div class="info-grid">
+    <div class="info-card">
+      <strong>LIVE</strong>
+      <p>Follow live scores and match status.</p>
+    </div>
+    <div class="info-card">
+      <strong>FIXTURES</strong>
+      <p>Keep track of upcoming football matches.</p>
+    </div>
+    <div class="info-card">
+      <strong>RESULTS</strong>
+      <p>Check completed matches and final scores.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 MATCH POINT · Made for football fans ⚽
+</footer>
+
+</div>
+
+<script>
+let selectedLeague = "All";
+let liveData = [];
+let fixtureData = [];
+let pastData = [];
+
+const leagues = {
+  39:"Premier League",
+  140:"La Liga",
+  78:"Bundesliga",
+  135:"Serie A",
+  61:"Ligue 1"
+};
+
+function renderMatches(matches, containerId, emptyMessage) {
+  const container = document.getElementById(containerId);
+
+  if (!matches.length) {
+    container.innerHTML =
+      `<div class="message">${emptyMessage}</div>`;
+    return;
+  }
+
+  container.innerHTML = matches.map(match => {
+    const home = match.teams?.home || {};
+    const away = match.teams?.away || {};
+    const league = match.league?.name || "Football";
+    const homeName = home.name || "Home";
+    const awayName = away.name || "Away";
+    const homeLogo = home.logo || "";
+    const awayLogo = away.logo || "";
+    const homeScore = match.goals?.home ?? "-";
+    const awayScore = match.goals?.away ?? "-";
+    const elapsed = match.fixture?.status?.elapsed;
+    const status = match.fixture?.status?.short || "Scheduled";
+
+    return `
+      <div class="card">
+        <div class="league">${league}</div>
+        <div class="team">
+          <span class="club">
+            <img class="club-logo" src="${homeLogo}" alt=""
+              onerror="this.style.visibility='hidden'">
+            <span class="club-name">${homeName}</span>
+          </span>
+          <span class="score">${homeScore}</span>
+        </div>
+        <div class="team">
+          <span class="club">
+            <img class="club-logo" src="${awayLogo}" alt=""
+              onerror="this.style.visibility='hidden'">
+            <span class="club-name">${awayName}</span>
+          </span>
+          <span class="score">${awayScore}</span>
+        </div>
+        <div class="status">${status === "FT" ? "FULL TIME" :
+          status === "NS" ? "NOT STARTED" :
+          "● " + (elapsed != null ? elapsed + "'" : status)}</div>
+      </div>`;
+  }).join("");
+}
+
+function filterLive() {
+  const filtered = liveData.filter(match =>
+    selectedLeague === "All" ||
+    String(match.league?.id) === selectedLeague
+  );
+
+  renderMatches(
+    filtered,
+    "liveMatches",
+    "⚽ No live matches right now. Check again later."
+  );
+}
+
+document.querySelectorAll("[data-league]").forEach(button => {
+  button.addEventListener("click", () => {
+    selectedLeague = button.dataset.league;
+
+    document.querySelectorAll("[data-league]").forEach(item =>
+      item.classList.toggle("active", item === button)
+    );
+
+    filterLive();
+  });
+});
+
+async function loadEndpoint(url) {
+  const response = await fetch(url, {cache:"no-store"});
+  if (!response.ok) throw new Error("Connection error");
+  const data = await response.json();
+  return Array.isArray(data.response) ? data.response : [];
+}
+
+async function loadLive() {
+  document.getElementById("liveUpdated").textContent = "Updating...";
+
+  try {
+    liveData = await loadEndpoint("/api/live");
+    filterLive();
+    document.getElementById("liveUpdated").textContent =
+      "Updated " + new Date().toLocaleTimeString();
+  } catch (error) {
+    document.getElementById("liveMatches").innerHTML =
+      '<div class="message">Could not load live scores. Please try again later.</div>';
+    document.getElementById("liveUpdated").textContent =
+      "Connection issue";
+  }
+}
+
+async function loadFixtures() {
+  try {
+    fixtureData = await loadEndpoint("/api/fixtures");
+    renderMatches(
+      fixtureData,
+      "fixtureMatches",
+      "No upcoming fixtures available."
+    );
+  } catch (error) {
+    document.getElementById("fixtureMatches").innerHTML =
+      '<div class="message">Fixtures are waiting for API connection.</div>';
+  }
+}
+
+async function loadPast() {
+  try {
+    pastData = await loadEndpoint("/api/past");
+    renderMatches(
+      pastData,
+      "pastMatches",
+      "No past matches available."
+    );
+  } catch (error) {
+    document.getElementById("pastMatches").innerHTML =
+      '<div class="message">Past results are waiting for API connection.</div>';
+  }
+}
+
+loadLive();
+loadFixtures();
+loadPast();
+
+setInterval(loadLive, 60000);
+</script>
+</body>
+</html>
