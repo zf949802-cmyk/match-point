@@ -239,6 +239,8 @@ footer {
     <button class="filter" data-league="78">Bundesliga</button>
     <button class="filter" data-league="135">Serie A</button>
     <button class="filter" data-league="61">Ligue 1</button>
+    <button class="filter" data-league="307">Saudi Pro League 🇸🇦</button>
+    <button class="filter" data-league="2">UEFA Champions League 🏆</button>
   </div>
 
   <div class="matches" id="liveMatches">
@@ -298,7 +300,9 @@ const leagues = {
   140:"La Liga",
   78:"Bundesliga",
   135:"Serie A",
-  61:"Ligue 1"
+  61:"Ligue 1",
+  307:"Saudi Pro League",
+  2:"UEFA Champions League"
 };
 
 function renderMatches(matches, containerId, emptyMessage) {
@@ -433,3 +437,4 @@ setInterval(loadLive, 60000);
 </script>
 </body>
 </html>
+
