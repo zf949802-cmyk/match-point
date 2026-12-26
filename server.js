@@ -1,3 +1,4 @@
+
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -20,6 +21,23 @@ async function footballAPI(endpoint) {
   }
 
   return data.response || [];
+}
+
+function riyadhDate(offset = 0) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Riyadh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(new Date());
+
+  const year = Number(parts.find(p => p.type === "year").value);
+  const month = Number(parts.find(p => p.type === "month").value);
+  const day = Number(parts.find(p => p.type === "day").value);
+
+  const date = new Date(Date.UTC(year, month - 1, day + offset));
+
+  return date.toISOString().slice(0, 10);
 }
 
 const server = http.createServer(async (req, res) => {
@@ -83,12 +101,27 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname === "/api/fixtures") {
     try {
-      const matches = await footballAPI("/fixtures?next=20");
+      const today = riyadhDate(0);
+      const tomorrow = riyadhDate(1);
+
+      const matches = await footballAPI(
+        `/fixtures?from=${today}&to=${tomorrow}&timezone=Asia/Riyadh`
+      );
+
+      const allowedLeagues = [
+        "39", "140", "78", "135", "61", "307", "2"
+      ];
+
+      const upcoming = matches.filter(match =>
+        allowedLeagues.includes(String(match.league?.id)) &&
+        ["NS", "TBD"].includes(match.fixture?.status?.short)
+      );
 
       res.writeHead(200);
       return res.end(JSON.stringify({
-        response: matches
+        response: upcoming
       }));
+
     } catch (error) {
       res.writeHead(502);
       return res.end(JSON.stringify({
