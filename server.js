@@ -1,39 +1,49 @@
-
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
 const PORT = process.env.PORT || 3000;
 const API_KEY = process.env.APISPORTS_KEY;
+const API_URL = "https://v3.football.api-sports.io";
+
+async function footballAPI(endpoint) {
+  const response = await fetch(API_URL + endpoint, {
+    headers: {
+      "x-apisports-key": API_KEY
+    }
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || data.errors && Object.keys(data.errors).length) {
+    throw new Error("Football API request failed");
+  }
+
+  return data.response || [];
+}
 
 const server = http.createServer(async (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Content-Type", "application/json");
 
-  if (req.url === "/api/live") {
-    res.setHeader("Content-Type", "application/json");
+  const url = new URL(req.url, `http://${req.headers.host}`);
 
-    if (!API_KEY) {
-      res.writeHead(500);
-      return res.end(JSON.stringify({
-        error: "Football API key not configured"
-      }));
-    }
+  if (url.pathname.startsWith("/api/") && !API_KEY &&
+      url.pathname !== "/api/past") {
+    res.writeHead(500);
+    return res.end(JSON.stringify({
+      error: "Football API key not configured"
+    }));
+  }
 
+  if (url.pathname === "/api/live") {
     try {
-      const response = await fetch(
-        "https://v3.football.api-sports.io/fixtures?live=all",
-        {
-          headers: {
-            "x-apisports-key": API_KEY
-          }
-        }
-      );
+      const matches = await footballAPI("/fixtures?live=all");
 
-      const data = await response.json();
-
-      res.writeHead(response.ok ? 200 : response.status);
-      return res.end(JSON.stringify(data));
-
+      res.writeHead(200);
+      return res.end(JSON.stringify({
+        response: matches
+      }));
     } catch (error) {
       res.writeHead(502);
       return res.end(JSON.stringify({
@@ -42,31 +52,43 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  if (req.url === "/api/fixtures") {
-    res.setHeader("Content-Type", "application/json");
+  if (url.pathname === "/api/match-details") {
+    const fixture = url.searchParams.get("fixture");
 
-    if (!API_KEY) {
-      res.writeHead(500);
+    if (!fixture || !/^\d+$/.test(fixture)) {
+      res.writeHead(400);
       return res.end(JSON.stringify({
-        error: "Football API key not configured"
+        error: "Valid fixture ID required"
       }));
     }
 
     try {
-      const response = await fetch(
-        "https://v3.football.api-sports.io/fixtures?next=20",
-        {
-          headers: {
-            "x-apisports-key": API_KEY
-          }
-        }
-      );
+      const [events, statistics] = await Promise.all([
+        footballAPI(`/fixtures/events?fixture=${fixture}`),
+        footballAPI(`/fixtures/statistics?fixture=${fixture}`)
+      ]);
 
-      const data = await response.json();
+      res.writeHead(200);
+      return res.end(JSON.stringify({
+        events,
+        statistics
+      }));
+    } catch (error) {
+      res.writeHead(502);
+      return res.end(JSON.stringify({
+        error: "Match details unavailable"
+      }));
+    }
+  }
 
-      res.writeHead(response.ok ? 200 : response.status);
-      return res.end(JSON.stringify(data));
+  if (url.pathname === "/api/fixtures") {
+    try {
+      const matches = await footballAPI("/fixtures?next=20");
 
+      res.writeHead(200);
+      return res.end(JSON.stringify({
+        response: matches
+      }));
     } catch (error) {
       res.writeHead(502);
       return res.end(JSON.stringify({
@@ -75,9 +97,7 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  if (req.url === "/api/past") {
-    res.setHeader("Content-Type", "application/json");
-
+  if (url.pathname === "/api/past") {
     try {
       const response = await fetch(
         "https://www.thesportsdb.com/api/v1/json/123/eventspastleague.php?id=4328"
@@ -110,10 +130,10 @@ const server = http.createServer(async (req, res) => {
         }
       }));
 
+      res.writeHead(200);
       return res.end(JSON.stringify({
         response: events
       }));
-
     } catch (error) {
       res.writeHead(502);
       return res.end(JSON.stringify({
@@ -122,12 +142,8 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  if (req.url === "/" || req.url === "/index.html") {
-    const file = path.join(
-      __dirname,
-      "public",
-      "index.html"
-    );
+  if (url.pathname === "/" || url.pathname === "/index.html") {
+    const file = path.join(__dirname, "public", "index.html");
 
     fs.readFile(file, (error, content) => {
       if (error) {
@@ -145,11 +161,10 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  res.writeHead(404, {
-    "Content-Type": "text/plain"
-  });
-
-  res.end("Page not found");
+  res.writeHead(404);
+  res.end(JSON.stringify({
+    error: "Page not found"
+  }));
 });
 
 server.listen(PORT, () => {
