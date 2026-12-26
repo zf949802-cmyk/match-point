@@ -16,8 +16,8 @@ async function footballAPI(endpoint) {
 
   const data = await response.json();
 
-  if (!response.ok || data.errors && Object.keys(data.errors).length) {
-    throw new Error("Football API request failed");
+  if (!response.ok || (data.errors && Object.keys(data.errors).length)) {
+    throw new Error(JSON.stringify(data.errors || data));
   }
 
   return data.response || [];
@@ -123,9 +123,12 @@ const server = http.createServer(async (req, res) => {
       }));
 
     } catch (error) {
+      console.error("Fixtures error:", error.message);
+
       res.writeHead(502);
       return res.end(JSON.stringify({
-        error: "Fixtures unavailable"
+        error: "Fixtures unavailable",
+        details: error.message
       }));
     }
   }
